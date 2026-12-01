@@ -32,3 +32,8 @@ but nothing new gets published either. These rules keep builds green.
    `ENQUIRY_SCRIPT_SECRET` are set; Google Apps Script in the Google Sheet, `integrations/google-sheet/`, setup in its
    README) and **form** (dormant: posts to the existing Google Form's `formResponse`; the form currently requires Google
    sign-in, so no website can submit to it). Never guess Google Form entry ids and never put the secret in the repo.
+9. **Click sound.** `public/click-sound.js` + `public/click-sound.css` give every public page a soft "thak" on clickable
+   things (links, buttons, cards, switches; not plain text) and a sound on/off button at the bottom-left. The sound is
+   synthesised with Web Audio, so there is no audio file and the CSP stays strict. A new HTML page needs the stylesheet
+   link in `<head>` and `<script src="/click-sound.js"></script>` before `</body>` (the homepage gets both from
+   `public/ap-restore-1.js` / `ap-restore-2.js`). The admin page and the `privacy.html` redirect stub do not load it.
