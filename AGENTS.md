@@ -37,3 +37,8 @@ but nothing new gets published either. These rules keep builds green.
    synthesised with Web Audio, so there is no audio file and the CSP stays strict. A new HTML page needs the stylesheet
    link in `<head>` and `<script src="/click-sound.js"></script>` before `</body>` (the homepage gets both from
    `public/ap-restore-1.js` / `ap-restore-2.js`). The admin page and the `privacy.html` redirect stub do not load it.
+10. **Privacy guard.** `public/privacy-guard.js` blocks the right-click menu (mouse / trackpad) and the Inspect / View-source
+    shortcuts (F12, Ctrl/Cmd+Shift+I/J/C/K, Ctrl+U, Cmd+Option+I/J/C/U) on every public page and the admin page. It is only a
+    deterrent: the browser menu or `view-source:` still works, because anything a site sends can be read. So never put
+    secrets (API keys, admin secret, the Apps Script secret) in `public/`, `index.html` or any client code. New HTML pages
+    need `<script src="/privacy-guard.js"></script>` before `</body>`.
