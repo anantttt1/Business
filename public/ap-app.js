@@ -67,6 +67,8 @@ if(!rm&&hv){
 }
 (function(){
  const sp=$('#splash');if(!sp)return;
+ if(document.documentElement.classList.contains('no-splash')){sp.remove();return}
+ try{sessionStorage.setItem('ap-splash-seen','1')}catch(e){}
  document.body.classList.add('splash-on');
  let done=false;
  const hide=()=>{if(done)return;done=true;removeEventListener('keydown',key);sp.classList.add('out');document.body.classList.remove('splash-on');setTimeout(()=>sp.remove(),750)};

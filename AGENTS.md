@@ -42,3 +42,9 @@ but nothing new gets published either. These rules keep builds green.
     deterrent: the browser menu or `view-source:` still works, because anything a site sends can be read. So never put
     secrets (API keys, admin secret, the Apps Script secret) in `public/`, `index.html` or any client code. New HTML pages
     need `<script src="/privacy-guard.js"></script>` before `</body>`.
+11. **Speed.** `scripts/build-static.mjs` runs `public/ap-restore-1.js` + `ap-restore-2.js` at build time and saves the finished
+    homepage as `dist/index.html` (no `document.write` in the browser), so keep editing the homepage in those two files; the
+    root `index.html` is only the fallback. Keep photos small: service cards are shown at about 345x215, so save them as
+    800x500 JPEG, ideally under 100 KB (a 1.5 MB photo used to be 70% of the page weight). Fonts in `public/fonts/` are cached
+    for a year in `vercel.json`, so rename a font file if you ever change it. The welcome splash shows once per browser tab
+    session (`ap-splash-seen` in sessionStorage; see `public/ap-init.js` and `ap-app.js`).
