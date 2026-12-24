@@ -71,13 +71,13 @@ if(!rm&&hv){
  try{sessionStorage.setItem('ap-splash-seen','1')}catch(e){}
  document.body.classList.add('splash-on');
  let done=false;
- const hide=()=>{if(done)return;done=true;removeEventListener('keydown',key);sp.classList.add('out');document.body.classList.remove('splash-on');setTimeout(()=>sp.remove(),750)};
+ const hide=()=>{if(done)return;done=true;removeEventListener('keydown',key);sp.classList.add('out');document.body.classList.remove('splash-on');setTimeout(()=>sp.remove(),550)};
  const btn=$('#spEnter');
  if(btn)btn.addEventListener('click',e=>{e.stopPropagation();hide()});
  sp.addEventListener('click',hide);
  const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hide()}};
  addEventListener('keydown',key);
- setTimeout(hide,rm?400:2200);
+ setTimeout(hide,rm?400:1400);
 })();
 /* Mentor card: Abhinav Pachauri — below founders */
 (function(){

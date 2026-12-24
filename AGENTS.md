@@ -47,4 +47,5 @@ but nothing new gets published either. These rules keep builds green.
     root `index.html` is only the fallback. Keep photos small: service cards are shown at about 345x215, so save them as
     800x500 JPEG, ideally under 100 KB (a 1.5 MB photo used to be 70% of the page weight). Fonts in `public/fonts/` are cached
     for a year in `vercel.json`, so rename a font file if you ever change it. The welcome splash shows once per browser tab
-    session (`ap-splash-seen` in sessionStorage; see `public/ap-init.js` and `ap-app.js`).
+    session (`ap-splash-seen` in sessionStorage; see `public/ap-init.js` and `ap-app.js`) and closes by itself after 1.4 s
+    (tap to skip); team photos are 520x520.
