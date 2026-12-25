@@ -1,9 +1,14 @@
-/* RB-v5-ADAM-DEO-FORM-EMPTY */
+/* RB-v6-TARGET-JOB: v5 builder + optional "Target job" tailoring (roles.js).
+   With no company/role chosen the resume is exactly the same as v5. */
 (function () {
   'use strict';
 
   const STORAGE = 'ap-rb-v5';
+  const VERSIONS = 'ap-rb-v5-versions';
+  const MAX_VERSIONS = 20;
   const $ = (s) => document.querySelector(s);
+  const D = window.RB_DATA || null; // company / role data (roles.js); the builder still works without it
+  const baseTitle = document.title;
 
   function demoState() {
     return {
@@ -73,10 +78,16 @@
     };
   }
 
+  function emptyTarget() {
+    return { company: '', companyType: '', role: '', roleOther: '', level: 'intern', jd: '' };
+  }
+
   function emptyState() {
     return {
       fullName: '', email: '', phone: '', location: '',
       portfolio: '', linkedin: '', github: '', leetcode: '',
+      summary: '',
+      target: emptyTarget(),
       includeEdu: true, includeExp: true, includeProj: true,
       includeSkills: true, includeCert: true, includeAch: true,
       education: [{ degree: '', school: '', score: '', years: '' }],
@@ -99,6 +110,14 @@
   }
 
   const state = load();
+
+  // old saved resumes have no "target" / "summary": give them safe defaults
+  function normalize() {
+    const t = state.target && typeof state.target === 'object' ? state.target : {};
+    state.target = Object.assign(emptyTarget(), t);
+    if (typeof state.summary !== 'string') state.summary = '';
+  }
+  normalize();
 
   function save() {
     try { localStorage.setItem(STORAGE, JSON.stringify(state)); } catch (e) {}
@@ -132,23 +151,36 @@
     return '<a href="' + safe + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label || safe) + '</a>';
   }
 
-  function buildResumeHtml() {
-    const s = (state.fullName || state.email) ? state : demoState();
-    const name = (s.fullName || '').trim();
-    if (!name && !s.email) {
-      return '<div class="rb-a4"><div class="rb-empty">Start typing on the left — your resume appears here live.</div></div>';
-    }
-    const contactParts = [s.email, s.phone, s.location].filter(Boolean).map(escapeHtml);
-    const linkParts = [];
-    if (s.portfolio) linkParts.push(linkOrText(s.portfolio, 'Portfolio'));
-    if (s.linkedin) linkParts.push(linkOrText(s.linkedin, 'LinkedIn'));
-    if (s.leetcode) linkParts.push(linkOrText(s.leetcode, 'LeetCode'));
-    if (s.github) linkParts.push(linkOrText(s.github, 'GitHub'));
+  /* ---------- target job: role / company helpers ---------- */
 
-    let html = '<div class="rb-a4">';
-    html += '<h1 class="rb-name">' + escapeHtml(name || 'Your Name') + '</h1>';
-    if (contactParts.length) html += '<p class="rb-contact">' + contactParts.join('  |  ') + '</p>';
-    if (linkParts.length) html += '<p class="rb-links">' + linkParts.join('  |  ') + '</p>';
+  const DEFAULT_ORDER = ['edu', 'exp', 'proj', 'skills', 'cert', 'ach'];
+  const DEFAULT_RESUME_LABELS = ['Full-Stack', 'Programming Languages', 'Core CS', 'Tools', 'Soft Skills'];
+  const SKILL_SLOTS = [
+    { key: 'skillsFs', input: 'f-skills-fs', chips: 'chips-fs' },
+    { key: 'skillsLang', input: 'f-skills-lang', chips: 'chips-lang' },
+    { key: 'skillsCore', input: 'f-skills-core', chips: 'chips-core' },
+    { key: 'skillsTools', input: 'f-skills-tools', chips: 'chips-tools' },
+    { key: 'skillsSoft', input: 'f-skills-soft', chips: 'chips-soft' }
+  ];
+
+  function currentRole() {
+    if (!D || !state.target.role) return null;
+    for (let i = 0; i < D.roles.length; i++) {
+      if (D.roles[i].id === state.target.role) return D.roles[i];
+    }
+    return null;
+  }
+
+  function roleTitle(role) {
+    if (!role) return '';
+    return role.id === 'other' ? String(state.target.roleOther || '').trim() : role.title;
+  }
+
+  /* ---------- resume HTML ---------- */
+
+  function buildParts(s, role) {
+    const parts = { edu: '', exp: '', proj: '', skills: '', cert: '', ach: '' };
+    let html = '';
 
     if (s.includeEdu && (s.education || []).some(function (e) { return e.degree || e.school; })) {
       html += '<div class="rb-sec-title">Education</div>';
@@ -161,6 +193,7 @@
         html += '<div class="rb-row"><span>' + leftParts.join(', ') + '</span><span class="rb-date">' + escapeHtml(e.years || '') + '</span></div>';
       });
     }
+    parts.edu = html; html = '';
 
     if (s.includeExp && (s.experience || []).some(function (e) { return e.role || e.org; })) {
       html += '<div class="rb-sec-title">Professional Experience</div>';
@@ -172,6 +205,7 @@
         html += bulletsHtml(e.bullets);
       });
     }
+    parts.exp = html; html = '';
 
     if (s.includeProj && (s.projects || []).some(function (p) { return p.name; })) {
       html += '<div class="rb-sec-title">Projects</div>';
@@ -185,14 +219,16 @@
         html += bulletsHtml(p.bullets);
       });
     }
+    parts.proj = html; html = '';
 
     if (s.includeSkills) {
+      const labels = role ? role.labels : DEFAULT_RESUME_LABELS;
       const skillLines = [
-        ['Full-Stack', s.skillsFs],
-        ['Programming Languages', s.skillsLang],
-        ['Core CS', s.skillsCore],
-        ['Tools', s.skillsTools],
-        ['Soft Skills', s.skillsSoft]
+        [labels[0], s.skillsFs],
+        [labels[1], s.skillsLang],
+        [labels[2], s.skillsCore],
+        [labels[3], s.skillsTools],
+        [labels[4], s.skillsSoft]
       ].filter(function (x) { return x[1] && String(x[1]).trim(); });
       if (skillLines.length) {
         html += '<div class="rb-sec-title">Skills</div>';
@@ -201,6 +237,7 @@
         });
       }
     }
+    parts.skills = html; html = '';
 
     if (s.includeCert && (s.certifications || []).some(function (c) { return c.text; })) {
       html += '<div class="rb-sec-title">Certifications</div><ul class="rb-bullets">';
@@ -210,6 +247,7 @@
       });
       html += '</ul>';
     }
+    parts.cert = html; html = '';
 
     if (s.includeAch && (s.achievements || []).some(function (a) { return a.text; })) {
       html += '<div class="rb-sec-title">Achievements</div><ul class="rb-bullets">';
@@ -219,9 +257,56 @@
       });
       html += '</ul>';
     }
+    parts.ach = html;
+    return parts;
+  }
+
+  function summaryText(s) {
+    return String(s.summary || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildResumeHtml() {
+    const isDemo = !(state.fullName || state.email);
+    const s = isDemo ? demoState() : state;
+    const name = (s.fullName || '').trim();
+    if (!name && !s.email) {
+      return '<div class="rb-a4"><div class="rb-empty">Start typing on the left — your resume appears here live.</div></div>';
+    }
+    // the sample resume always keeps the normal layout; role layout applies to your own resume
+    const role = isDemo ? null : currentRole();
+    const contactParts = [s.email, s.phone, s.location].filter(Boolean).map(escapeHtml);
+    const linkParts = [];
+    if (s.portfolio) linkParts.push(linkOrText(s.portfolio, 'Portfolio'));
+    if (s.linkedin) linkParts.push(linkOrText(s.linkedin, 'LinkedIn'));
+    if (s.leetcode) linkParts.push(linkOrText(s.leetcode, 'LeetCode'));
+    if (s.github) linkParts.push(linkOrText(s.github, 'GitHub'));
+
+    let html = '<div class="rb-a4">';
+    html += '<h1 class="rb-name">' + escapeHtml(name || 'Your Name') + '</h1>';
+    if (contactParts.length) html += '<p class="rb-contact">' + contactParts.join('  |  ') + '</p>';
+    if (linkParts.length) html += '<p class="rb-links">' + linkParts.join('  |  ') + '</p>';
+
+    const sum = isDemo ? '' : summaryText(s);
+    if (sum) html += '<div class="rb-sec-title">Summary</div><p class="rb-summary">' + escapeHtml(sum) + '</p>';
+
+    const parts = buildParts(s, role);
+    const order = role ? role.order : DEFAULT_ORDER;
+    order.forEach(function (k) { html += parts[k] || ''; });
 
     html += '</div>';
     return html;
+  }
+
+  // sections that still contain the "___" placeholders from the starter templates
+  function sectionsWithBlanks() {
+    const names = { edu: 'Education', exp: 'Experience', proj: 'Projects', skills: 'Skills', cert: 'Certifications', ach: 'Achievements' };
+    const parts = buildParts(state, currentRole());
+    const out = [];
+    if (summaryText(state).indexOf('___') >= 0) out.push('Summary');
+    DEFAULT_ORDER.forEach(function (k) {
+      if (parts[k].indexOf('___') >= 0) out.push(names[k]);
+    });
+    return out;
   }
 
   function updateLive() {
@@ -229,12 +314,19 @@
     if (live) live.innerHTML = buildResumeHtml();
     const printRoot = $('#rb-print-root');
     if (printRoot) printRoot.innerHTML = buildResumeHtml();
+    renderReport();
+    updateDemoNote();
   }
+
+  /* ---------- form binding ---------- */
+
+  const bindings = [];
 
   function bind(id, key) {
     const el = document.getElementById(id);
     if (!el) return;
     el.value = state[key] || '';
+    bindings.push({ el: el, key: key, toggle: false });
     el.addEventListener('input', function () {
       state[key] = el.value; save(); updateLive();
     });
@@ -244,8 +336,16 @@
     const el = document.getElementById(id);
     if (!el) return;
     el.checked = !!state[key];
+    bindings.push({ el: el, key: key, toggle: true });
     el.addEventListener('change', function () {
       state[key] = el.checked; save(); updateLive();
+    });
+  }
+
+  function refreshBindings() {
+    bindings.forEach(function (b) {
+      if (b.toggle) b.el.checked = !!state[b.key];
+      else b.el.value = state[b.key] || '';
     });
   }
 
@@ -360,12 +460,567 @@
     });
   }
 
+  /* ---------- skills: role labels + one-click suggestions ---------- */
+
+  const origLabels = [];
+  const origPlaceholders = [];
+  SKILL_SLOTS.forEach(function (slot, i) {
+    const inp = document.getElementById(slot.input);
+    const lab = inp ? document.querySelector('label[for="' + slot.input + '"]') : null;
+    origLabels[i] = lab ? lab.textContent : '';
+    origPlaceholders[i] = inp ? inp.placeholder : '';
+  });
+
+  function splitList(v) {
+    return String(v || '').replace(/\.\s*$/, '').split(/[,;]+/)
+      .map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function hasItem(list, name) {
+    const n = name.toLowerCase();
+    return list.some(function (x) { return x.toLowerCase() === n; });
+  }
+
+  function toggleSkill(slotIdx, name) {
+    const slot = SKILL_SLOTS[slotIdx];
+    let list = splitList(state[slot.key]);
+    if (hasItem(list, name)) {
+      const n = name.toLowerCase();
+      list = list.filter(function (x) { return x.toLowerCase() !== n; });
+    } else {
+      list.push(name);
+    }
+    state[slot.key] = list.join(', ');
+    const inp = document.getElementById(slot.input);
+    if (inp) inp.value = state[slot.key];
+    save(); renderChips(); updateLive();
+  }
+
+  function renderChips() {
+    const role = currentRole();
+    const hint = $('#skills-hint');
+    if (hint) hint.hidden = !role;
+    SKILL_SLOTS.forEach(function (slot, i) {
+      const box = document.getElementById(slot.chips);
+      const inp = document.getElementById(slot.input);
+      const lab = document.querySelector('label[for="' + slot.input + '"]');
+      if (lab) lab.textContent = role ? role.labels[i] : origLabels[i];
+      if (inp) {
+        inp.placeholder = (role && role.chips[i].length)
+          ? 'e.g. ' + role.chips[i].slice(0, 4).join(', ')
+          : origPlaceholders[i];
+      }
+      if (!box) return;
+      box.textContent = '';
+      box.hidden = !role || !role.chips[i].length;
+      if (!role) return;
+      const list = splitList(state[slot.key]);
+      role.chips[i].forEach(function (name) {
+        const on = hasItem(list, name);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rb-chip' + (on ? ' is-on' : '');
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.textContent = (on ? '✓ ' : '+ ') + name;
+        b.addEventListener('click', function () { toggleSkill(i, name); });
+        box.appendChild(b);
+      });
+    });
+  }
+
+  /* ---------- summary draft ---------- */
+
+  function joinList(items) {
+    if (items.length <= 1) return items.join('');
+    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+
+  function draftSummary() {
+    const role = currentRole();
+    if (!role) return '';
+    const t = state.target;
+    const intern = t.level !== 'fresher';
+    const ed = (state.education || [])[0] || {};
+    const degree = String(ed.degree || '').trim();
+    const school = String(ed.school || '').trim();
+    let who = degree ? degree + (intern ? ' student' : ' graduate') : (intern ? 'Motivated student' : 'Motivated fresher');
+    if (school) who += ' at ' + school;
+    const title = roleTitle(role);
+    const thing = title ? title + (intern ? ' internship' : ' role') : (intern ? 'internship' : 'full-time role');
+    const art = /^(hr\b|[aeio])/i.test(thing) ? 'an' : 'a';
+    const company = String(t.company || '').trim();
+    const opening = who + ', looking for ' + art + ' ' + thing + (company ? ' at ' + company : '') + '.';
+    // skills the user already wrote: tools / languages first, then the first box
+    const used = [];
+    [1, 0].forEach(function (idx) {
+      splitList(state[SKILL_SLOTS[idx].key]).forEach(function (x) {
+        if (used.length < 4 && !hasItem(used, x)) used.push(x);
+      });
+    });
+    const using = used.length ? ' using ' + joinList(used) : '';
+    return opening + ' ' + role.summary.replace('{using}', using);
+  }
+
+  /* ---------- JD keyword match (runs only in this browser) ---------- */
+
+  // words that are also normal English: only count them when written with a capital letter
+  const CASE_FORMS = { react: 1, excel: 1, tally: 1, notion: 1, zoom: 1, buffer: 1, indeed: 1, c: 1, r: 1 };
+
+  function isWordCh(ch) { return !!ch && /[a-z0-9]/i.test(ch); }
+
+  function findForm(low, orig, form) {
+    const cs = Object.prototype.hasOwnProperty.call(CASE_FORMS, form);
+    const hay = cs ? orig : low;
+    const variants = cs ? [form.charAt(0).toUpperCase() + form.slice(1), form.toUpperCase()] : [form];
+    for (let k = 0; k < variants.length; k++) {
+      const v = variants[k];
+      let from = 0;
+      for (;;) {
+        const i = hay.indexOf(v, from);
+        if (i < 0) break;
+        from = i + 1;
+        const b = hay.charAt(i - 1);
+        const e = hay.charAt(i + v.length);
+        const e2 = hay.charAt(i + v.length + 1);
+        if (v.length === 1) {
+          // lone letters such as C and R: only when they stand alone ("C, C++" yes, "R&D" no)
+          if ((b && !/[\s,\/(:]/.test(b)) || (e && !/[\s,\/);:.]/.test(e))) continue;
+          return true;
+        }
+        if (isWordCh(b)) continue;
+        if (isWordCh(e)) {
+          if (!(e === 's' && v.length >= 4 && !isWordCh(e2))) continue;
+        } else if (/[a-z0-9]/i.test(v.charAt(v.length - 1)) && (e === '+' || e === '#')) {
+          continue;
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  let vocabCache = {};
+
+  // list of { name, slot, forms[] } for the chosen role (or for all roles when none is chosen)
+  function vocabulary() {
+    const role = currentRole();
+    const key = role && role.id !== 'other' ? role.id : 'all';
+    if (vocabCache[key]) return vocabCache[key];
+    const seen = {};
+    const out = [];
+    function add(name, slot) {
+      const low = name.toLowerCase();
+      if (seen[low]) return;
+      seen[low] = true;
+      const forms = [low].concat(D.aliases[name] || []);
+      out.push({ name: name, slot: slot, forms: forms });
+    }
+    const roles = key === 'all' ? D.roles : [role];
+    roles.forEach(function (r) {
+      r.chips.forEach(function (list, i) { list.forEach(function (n) { add(n, i); }); });
+      (r.extra || []).forEach(function (n) { add(n, 2); });
+    });
+    D.general.forEach(function (n) { add(n, 4); });
+    vocabCache[key] = out;
+    return out;
+  }
+
+  function resumeText() {
+    const s = state;
+    const t = [];
+    t.push(summaryText(s));
+    if (s.includeEdu) (s.education || []).forEach(function (e) { t.push(e.degree, e.school); });
+    if (s.includeExp) (s.experience || []).forEach(function (e) { t.push(e.role, e.org, e.skillsUsed, e.bullets); });
+    if (s.includeProj) (s.projects || []).forEach(function (p) { t.push(p.name, p.role, p.tech, p.bullets); });
+    if (s.includeSkills) SKILL_SLOTS.forEach(function (sl) { t.push(s[sl.key]); });
+    if (s.includeCert) (s.certifications || []).forEach(function (c) { t.push(c.text); });
+    if (s.includeAch) (s.achievements || []).forEach(function (a) { t.push(a.text); });
+    return t.filter(Boolean).join('\n');
+  }
+
+  function hasAny(text, forms) {
+    const low = text.toLowerCase();
+    for (let i = 0; i < forms.length; i++) {
+      if (findForm(low, text, forms[i])) return true;
+    }
+    return false;
+  }
+
+  function kwChip(label, cls, onClick) {
+    const el = document.createElement(onClick ? 'button' : 'span');
+    el.className = 'rb-kw ' + cls;
+    el.textContent = label;
+    if (onClick) { el.type = 'button'; el.addEventListener('click', onClick); }
+    return el;
+  }
+
+  function renderReport() {
+    const box = $('#jd-report');
+    if (!box || !D) return;
+    const jd = String(state.target.jd || '').trim();
+    box.textContent = '';
+    if (jd.length < 20) { box.hidden = true; return; }
+    box.hidden = false;
+    const mine = resumeText();
+    const matched = [];
+    const missing = [];
+    vocabulary().forEach(function (term) {
+      if (!hasAny(jd, term.forms)) return;
+      (hasAny(mine, term.forms) ? matched : missing).push(term);
+    });
+    const total = matched.length + missing.length;
+    const h = document.createElement('h3');
+    h.className = 'rb-sub-h';
+    h.textContent = 'Job description check';
+    box.appendChild(h);
+    if (!total) {
+      const p = document.createElement('p');
+      p.className = 'rb-hint';
+      p.textContent = 'No common skill keywords found in this text. Paste the full job description for a better check.';
+      box.appendChild(p);
+      return;
+    }
+    const pct = Math.round(matched.length / total * 100);
+    const score = document.createElement('p');
+    score.className = 'rb-report-score';
+    const strong = document.createElement('strong');
+    strong.textContent = pct + '% keyword match';
+    score.appendChild(strong);
+    score.appendChild(document.createTextNode(' · ' + matched.length + ' of ' + total + ' keywords from the job description are in your resume.'));
+    box.appendChild(score);
+    if (matched.length) {
+      const l = document.createElement('p');
+      l.className = 'rb-kw-label';
+      l.textContent = 'In your resume';
+      box.appendChild(l);
+      const row = document.createElement('div');
+      row.className = 'rb-kw-row';
+      matched.forEach(function (t) { row.appendChild(kwChip('✓ ' + t.name, 'is-ok')); });
+      box.appendChild(row);
+    }
+    if (missing.length) {
+      const l = document.createElement('p');
+      l.className = 'rb-kw-label';
+      l.textContent = 'In the job description, not in your resume';
+      box.appendChild(l);
+      const row = document.createElement('div');
+      row.className = 'rb-kw-row';
+      missing.slice(0, 24).forEach(function (t) {
+        row.appendChild(kwChip('+ ' + t.name, 'is-miss', function () { toggleSkill(slotFor(t), t.name); }));
+      });
+      box.appendChild(row);
+      const n = document.createElement('p');
+      n.className = 'rb-hint';
+      n.textContent = 'Tap a keyword to add it to Skills. Add only skills you really have. It also helps to use the word in a project or internship point.';
+      box.appendChild(n);
+    }
+  }
+
+  // which skill box a keyword belongs in
+  function slotFor(term) {
+    const role = currentRole();
+    if (role) {
+      for (let i = 0; i < 5; i++) if (hasItem(role.chips[i], term.name)) return i;
+    }
+    return term.slot;
+  }
+
+  /* ---------- target job card ---------- */
+
+  function matchCompany(raw) {
+    const low = String(raw || '').trim().toLowerCase();
+    if (!low || !D) return null;
+    const alias = D.companyAliases[low];
+    for (let i = 0; i < D.companies.length; i++) {
+      const c = D.companies[i];
+      if (c.n.toLowerCase() === low || (alias && c.n === alias)) return c;
+    }
+    return null;
+  }
+
+  function fillSelect(sel, items, firstLabel) {
+    sel.textContent = '';
+    if (firstLabel != null) {
+      const o = document.createElement('option');
+      o.value = ''; o.textContent = firstLabel;
+      sel.appendChild(o);
+    }
+    items.forEach(function (it) {
+      const o = document.createElement('option');
+      o.value = it.v; o.textContent = it.t;
+      sel.appendChild(o);
+    });
+  }
+
+  function renderTips() {
+    const box = $('#rb-tips');
+    if (!box || !D) return;
+    box.textContent = '';
+    const t = state.target;
+    const role = currentRole();
+    const type = D.companyTypes[t.companyType];
+    const tips = [];
+    if (type) type.tips.forEach(function (x) { tips.push(x); });
+    if (role) role.tips.forEach(function (x) { tips.push(x); });
+    if (!tips.length) { box.hidden = true; return; }
+    box.hidden = false;
+    const h = document.createElement('h3');
+    h.className = 'rb-sub-h';
+    h.textContent = 'Tips for this application';
+    box.appendChild(h);
+    const ul = document.createElement('ul');
+    tips.forEach(function (x) {
+      const li = document.createElement('li');
+      li.textContent = x;
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    const note = document.createElement('p');
+    note.className = 'rb-hint';
+    note.textContent = 'These are general tips for this kind of company and role. We do not know any company\u2019s private hiring rules.';
+    box.appendChild(note);
+  }
+
+  function updateDemoNote() {
+    const note = $('#t-demo-note');
+    if (!note) return;
+    note.hidden = !(currentRole() && !(state.fullName || state.email));
+  }
+
+  function applyRoleUi() {
+    const role = currentRole();
+    const otherWrap = $('#t-role-other-wrap');
+    if (otherWrap) otherWrap.hidden = !(role && role.id === 'other');
+    const draft = $('#btn-sum-draft');
+    if (draft) draft.hidden = !role;
+    ['proj', 'exp'].forEach(function (k) {
+      const box = document.getElementById(k + '-starter');
+      if (box) box.hidden = !role;
+    });
+    renderChips();
+    renderTips();
+    updateDemoNote();
+  }
+
+  function fillTarget() {
+    const t = state.target;
+    const set = function (id, v) { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    set('t-company', t.company);
+    set('t-ctype', t.companyType);
+    set('t-role', t.role);
+    set('t-role-other', t.roleOther);
+    set('t-level', t.level);
+    set('t-jd', t.jd);
+    const m = matchCompany(t.company);
+    const hint = $('#t-company-hint');
+    if (hint) hint.textContent = m ? 'Recognised: ' + m.n + ' (' + D.companyTypes[m.t].label + ')' : '';
+  }
+
+  function initTarget() {
+    const card = $('#rb-target');
+    if (!card) return;
+    if (!D) { card.hidden = true; return; }
+
+    const dl = $('#t-company-list');
+    if (dl) {
+      D.companies.forEach(function (c) {
+        const o = document.createElement('option');
+        o.value = c.n;
+        dl.appendChild(o);
+      });
+    }
+    const types = Object.keys(D.companyTypes).map(function (k) { return { v: k, t: D.companyTypes[k].label }; });
+    fillSelect($('#t-ctype'), types, 'Choose type…');
+    fillSelect($('#t-role'), D.roles.map(function (r) { return { v: r.id, t: r.name }; }), 'Select position…');
+    fillSelect($('#t-level'), D.levels.map(function (l) { return { v: l.id, t: l.label }; }), null);
+    fillTarget();
+
+    const t = state.target;
+    $('#t-company').addEventListener('input', function () {
+      t.company = this.value;
+      const m = matchCompany(t.company);
+      const hint = $('#t-company-hint');
+      if (m) {
+        t.companyType = m.t;
+        $('#t-ctype').value = m.t;
+        if (hint) hint.textContent = 'Recognised: ' + m.n + ' (' + D.companyTypes[m.t].label + ')';
+      } else if (hint) {
+        hint.textContent = '';
+      }
+      save(); renderTips();
+    });
+    $('#t-ctype').addEventListener('change', function () { t.companyType = this.value; save(); renderTips(); });
+    $('#t-role').addEventListener('change', function () {
+      t.role = this.value; save(); applyRoleUi(); updateLive();
+    });
+    $('#t-role-other').addEventListener('input', function () { t.roleOther = this.value; save(); });
+    $('#t-level').addEventListener('change', function () { t.level = this.value; save(); });
+    $('#t-jd').addEventListener('input', function () { t.jd = this.value; save(); renderReport(); });
+  }
+
+  /* ---------- starter project / internship ---------- */
+
+  function isBlankEntry(e, keys) {
+    return keys.every(function (k) { return !String(e[k] || '').trim(); });
+  }
+
+  function addStarter(kind) {
+    const role = currentRole();
+    if (!role) return;
+    if (kind === 'proj') {
+      const p = role.project;
+      const entry = { name: p.name, role: p.role, period: '', link: '', tech: p.tech, team: '', bullets: p.bullets.join('\n') };
+      const list = state.projects;
+      if (list.length === 1 && isBlankEntry(list[0], ['name', 'role', 'period', 'link', 'tech', 'team', 'bullets'])) list[0] = entry;
+      else list.push(entry);
+      state.includeProj = true;
+      refreshBindings();
+      renderProj();
+    } else {
+      const x = role.intern;
+      const entry = { role: x.role, org: x.org, period: '', skillsUsed: x.skills, bullets: x.bullets.join('\n') };
+      const list = state.experience;
+      if (list.length === 1 && isBlankEntry(list[0], ['role', 'org', 'period', 'skillsUsed', 'bullets'])) list[0] = entry;
+      else list.push(entry);
+      state.includeExp = true;
+      refreshBindings();
+      renderExp();
+    }
+    save(); updateLive();
+    setStatus('Template added. Replace every ___ with your own real details. Delete what is not true for you.');
+  }
+
+  /* ---------- saved versions (this browser only) ---------- */
+
+  function readVersions() {
+    try {
+      const v = JSON.parse(localStorage.getItem(VERSIONS) || '[]');
+      return Array.isArray(v) ? v.filter(function (x) { return x && x.id && x.data; }) : [];
+    } catch (e) { return []; }
+  }
+
+  function writeVersions(list) {
+    try { localStorage.setItem(VERSIONS, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+
+  function versionLabel() {
+    const typed = ($('#ver-name') && $('#ver-name').value || '').trim();
+    if (typed) return typed.slice(0, 60);
+    const role = currentRole();
+    const bits = [String(state.target.company || '').trim(), roleTitle(role)].filter(Boolean);
+    return (bits.length ? bits.join(' – ') : 'Resume') + ' · ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }
+
+  function renderVersions() {
+    const ul = $('#ver-list');
+    if (!ul) return;
+    ul.textContent = '';
+    const list = readVersions();
+    if (!list.length) {
+      const li = document.createElement('li');
+      li.className = 'rb-hint';
+      li.textContent = 'No saved versions yet.';
+      ul.appendChild(li);
+      return;
+    }
+    list.forEach(function (v) {
+      const li = document.createElement('li');
+      li.className = 'rb-ver-row';
+      const name = document.createElement('span');
+      name.className = 'rb-ver-name';
+      name.textContent = v.label || 'Resume';
+      const load = document.createElement('button');
+      load.type = 'button'; load.className = 'btn o rb-rm'; load.textContent = 'Open';
+      load.addEventListener('click', function () { loadVersion(v.id); });
+      const del = document.createElement('button');
+      del.type = 'button'; del.className = 'btn o rb-rm'; del.textContent = 'Delete';
+      del.addEventListener('click', function () {
+        if (!confirm('Delete the saved version "' + (v.label || 'Resume') + '"?')) return;
+        writeVersions(readVersions().filter(function (x) { return x.id !== v.id; }));
+        renderVersions();
+      });
+      li.appendChild(name); li.appendChild(load); li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  function saveVersion() {
+    if (!(state.fullName || '').trim() && !(state.email || '').trim()) {
+      setStatus('Add your name or email first, then save this version.', true);
+      return;
+    }
+    const list = readVersions();
+    if (list.length >= MAX_VERSIONS) {
+      setStatus('You already have ' + MAX_VERSIONS + ' saved versions. Delete one first.', true);
+      return;
+    }
+    list.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), label: versionLabel(), savedAt: Date.now(), data: JSON.parse(JSON.stringify(state)) });
+    if (!writeVersions(list)) {
+      setStatus('Could not save: browser storage is full or blocked.', true);
+      return;
+    }
+    if ($('#ver-name')) $('#ver-name').value = '';
+    renderVersions();
+    setStatus('Version saved in this browser.');
+  }
+
+  function loadVersion(id) {
+    const v = readVersions().filter(function (x) { return x.id === id; })[0];
+    if (!v) return;
+    if (!confirm('Open "' + (v.label || 'Resume') + '"? What is on screen now will be replaced (save it first if you want to keep it).')) return;
+    const fresh = Object.assign(emptyState(), JSON.parse(JSON.stringify(v.data)));
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    Object.assign(state, fresh);
+    normalize();
+    save();
+    refreshAll();
+    setStatus('Opened "' + (v.label || 'Resume') + '".');
+  }
+
+  function refreshAll() {
+    refreshBindings();
+    renderEdu(); renderExp(); renderProj(); renderCert(); renderAch();
+    if (D) fillTarget();
+    applyRoleUi();
+    updateLive();
+  }
+
+  /* ---------- PDF ---------- */
+
+  function pdfName() {
+    const role = currentRole();
+    const company = String(state.target.company || '').trim();
+    const roleName = roleTitle(role);
+    if (!company && !roleName) return '';
+    const safe = function (x) {
+      return String(x || '').trim().replace(/[^A-Za-z0-9\u00C0-\uFFFF]+/g, '_').replace(/^_+|_+$/g, '');
+    };
+    return [safe(state.fullName), safe(company), safe(roleName)].filter(Boolean).join('_');
+  }
+
+  function restoreTitle() {
+    document.title = baseTitle;
+    window.removeEventListener('afterprint', restoreTitle);
+  }
+
   function downloadPdf() {
     if (!(state.fullName || '').trim() || !(state.email || '').trim()) {
       setStatus('Name and email are required to download.', true);
       return;
     }
+    const blanks = sectionsWithBlanks();
+    if (blanks.length) {
+      setStatus('Replace every ___ with your own details before downloading (' + blanks.join(', ') + ').', true);
+      return;
+    }
     updateLive();
+    // the browser uses the page title as the default PDF file name
+    const file = pdfName();
+    if (file) {
+      document.title = file;
+      window.addEventListener('afterprint', restoreTitle);
+      setTimeout(restoreTitle, 120000);
+    }
     setStatus('Opening print dialog — choose “Save as PDF”.');
     setTimeout(function () { window.print(); }, 150);
   }
@@ -378,6 +1033,7 @@
   bind('f-linkedin', 'linkedin');
   bind('f-github', 'github');
   bind('f-leetcode', 'leetcode');
+  bind('f-summary', 'summary');
   bind('f-skills-fs', 'skillsFs');
   bind('f-skills-lang', 'skillsLang');
   bind('f-skills-core', 'skillsCore');
@@ -389,6 +1045,12 @@
   bindToggle('sec-skills', 'includeSkills');
   bindToggle('sec-cert', 'includeCert');
   bindToggle('sec-ach', 'includeAch');
+
+  // typing in a skill box keeps the suggestion buttons (✓ / +) in step
+  SKILL_SLOTS.forEach(function (slot) {
+    const el = document.getElementById(slot.input);
+    if (el) el.addEventListener('input', renderChips);
+  });
 
   if ($('#btn-add-edu')) $('#btn-add-edu').addEventListener('click', function () {
     state.education.push({ degree: '', school: '', score: '', years: '' });
@@ -411,6 +1073,19 @@
     save(); renderAch(); updateLive();
   });
 
+  if ($('#btn-starter-proj')) $('#btn-starter-proj').addEventListener('click', function () { addStarter('proj'); });
+  if ($('#btn-starter-exp')) $('#btn-starter-exp').addEventListener('click', function () { addStarter('exp'); });
+  if ($('#btn-sum-draft')) $('#btn-sum-draft').addEventListener('click', function () {
+    const d = draftSummary();
+    if (!d) return;
+    if (summaryText(state) && !confirm('Replace your current summary with a new draft?')) return;
+    state.summary = d;
+    refreshBindings();
+    save(); updateLive();
+    setStatus('Draft written. Edit it so every line is true for you.');
+  });
+  if ($('#btn-ver-save')) $('#btn-ver-save').addEventListener('click', saveVersion);
+
   if ($('#btn-download')) $('#btn-download').addEventListener('click', downloadPdf);
   if ($('#btn-reset')) {
     $('#btn-reset').addEventListener('click', function () {
@@ -423,10 +1098,13 @@
   const yr = $('#yr');
   if (yr) yr.textContent = new Date().getFullYear();
 
+  initTarget();
   renderEdu();
   renderExp();
   renderProj();
   renderCert();
   renderAch();
+  renderVersions();
+  applyRoleUi();
   updateLive();
 })();

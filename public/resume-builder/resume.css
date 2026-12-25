@@ -392,3 +392,95 @@ body.rb-body { overflow-x: visible; }
 @media (min-width: 1024px) {
   .rb-preview-col { align-self: stretch; }
 }
+
+/* ---- Target job (company / role tailoring) ----
+   Everything below belongs to the optional "Target job" feature (roles.js + app.js).
+   Removing this block and the Target job / Summary cards leaves the old builder as it was. */
+.rb-body [hidden] { display: none !important; }
+
+.rb-field select {
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 9px;
+  padding: 8px 11px;
+  color: var(--tx);
+  font: 400 .88rem/1.3 Inter, system-ui, sans-serif;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.rb-field select:focus {
+  border-color: rgba(255,107,53,.5);
+  box-shadow: 0 0 0 3px rgba(255,107,53,.12);
+}
+.rb-field select option { background: #16161c; color: #F5F1F0; }
+
+.rb-opt { font-weight: 400; font-size: .72rem; color: var(--mu); margin-left: 6px; }
+.rb-hint { font-size: .78rem; color: var(--mu); margin: 0 0 10px; line-height: 1.4; }
+.rb-small { font-size: .7rem; color: var(--mu); margin-top: 2px; }
+.rb-target .rb-field { margin-bottom: 8px; }
+.rb-target .rb-grid2 { margin-bottom: 8px; }
+.rb-sub-h { font-size: .82rem; font-weight: 700; margin: 12px 0 6px; color: var(--tx); }
+
+.rb-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 3px 0 8px; }
+.rb-chip {
+  font: 500 .72rem/1 Inter, system-ui, sans-serif;
+  color: var(--mu);
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.rb-chip:hover { color: var(--tx); border-color: rgba(255,107,53,.5); }
+.rb-chip.is-on { color: #4ade80; border-color: rgba(74,222,128,.45); background: rgba(74,222,128,.08); }
+
+.rb-starter { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+
+.rb-report, .rb-tips, .rb-versions {
+  border-top: 1px solid rgba(255,255,255,.08);
+  margin-top: 10px;
+  padding-top: 2px;
+}
+.rb-tips ul { list-style: disc; margin: 0 0 8px; padding-left: 18px; font-size: .8rem; line-height: 1.45; color: var(--tx); }
+.rb-tips li { margin: 0 0 4px; }
+.rb-report-score { font-size: .82rem; margin: 0 0 8px; color: var(--mu); }
+.rb-report-score strong { color: var(--tx); }
+.rb-kw-label { font-size: .72rem; color: var(--mu); margin: 8px 0 4px; }
+.rb-kw-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.rb-kw {
+  font: 500 .72rem/1 Inter, system-ui, sans-serif;
+  border-radius: 999px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  color: var(--mu);
+}
+.rb-kw.is-ok { color: #4ade80; border-color: rgba(74,222,128,.4); background: rgba(74,222,128,.07); }
+button.rb-kw.is-miss { color: #fbbf24; border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.07); cursor: pointer; }
+button.rb-kw.is-miss:hover { border-color: #fbbf24; }
+
+.rb-ver-save { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.rb-ver-save input {
+  flex: 1 1 160px;
+  min-width: 0;
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 9px;
+  padding: 8px 11px;
+  color: var(--tx);
+  font: 400 .88rem/1.3 Inter, system-ui, sans-serif;
+  outline: none;
+  box-sizing: border-box;
+}
+.rb-ver-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rb-ver-row { display: flex; align-items: center; gap: 8px; }
+.rb-ver-row .rb-ver-name { flex: 1; min-width: 0; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-ver-list .rb-hint { margin: 0; }
+
+/* summary line on the resume itself */
+.rb-a4 .rb-summary {
+  margin: 0 0 2px;
+  font-size: 9pt;
+  line-height: 1.3;
+}

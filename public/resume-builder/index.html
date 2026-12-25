@@ -14,7 +14,7 @@
 <link rel="preload" href="/fonts/inter-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/space-grotesk-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/ap-styles.css">
-<link rel="stylesheet" href="/resume-builder/resume.css?v=6">
+<link rel="stylesheet" href="/resume-builder/resume.css?v=7">
 <link rel="stylesheet" href="/click-sound.css">
 </head>
 <body class="rb-body">
@@ -52,6 +52,28 @@
     <div class="rb-layout">
       <div class="rb-form-col">
 
+        <section class="rb-card rb-target" id="rb-target">
+          <h2 class="rb-card-title">Target job <span class="rb-opt">optional</span></h2>
+          <p class="rb-hint">Where are you applying? Pick the company and position and the builder adjusts the skill boxes, section order, starter points and tips for that job.</p>
+          <div class="rb-grid2">
+            <div class="rb-field"><label for="t-company">Company</label><input id="t-company" list="t-company-list" autocomplete="off" maxlength="60" placeholder="e.g. TCS, Google, or any company"><datalist id="t-company-list"></datalist><small class="rb-small" id="t-company-hint"></small></div>
+            <div class="rb-field"><label for="t-ctype">Company type</label><select id="t-ctype"></select></div>
+            <div class="rb-field"><label for="t-role">Position</label><select id="t-role"></select></div>
+            <div class="rb-field"><label for="t-level">Applying for</label><select id="t-level"></select></div>
+          </div>
+          <div class="rb-field" id="t-role-other-wrap" hidden><label for="t-role-other">Your position name</label><input id="t-role-other" maxlength="60" placeholder="e.g. Operations Intern"></div>
+          <p class="rb-hint" id="t-demo-note" hidden>The preview shows a sample resume until you add your name or email. The role layout then applies to your own resume.</p>
+          <div class="rb-field"><label for="t-jd">Job description <span class="rb-opt">optional</span></label><textarea id="t-jd" rows="4" maxlength="6000" placeholder="Paste the job description here to see which of its keywords your resume already has."></textarea><small class="rb-small">Stays in your browser. It is only compared with your resume here.</small></div>
+          <div id="jd-report" class="rb-report" aria-live="polite" hidden></div>
+          <div id="rb-tips" class="rb-tips" hidden></div>
+          <div class="rb-versions" id="rb-versions">
+            <h3 class="rb-sub-h">Saved versions</h3>
+            <p class="rb-hint">Keep a separate resume for each company. Saved only in this browser. “Clear form” does not delete them.</p>
+            <div class="rb-ver-save"><input id="ver-name" maxlength="60" placeholder="Version name (optional)" aria-label="Version name"><button type="button" class="btn o rb-add" id="btn-ver-save">Save this version</button></div>
+            <ul class="rb-ver-list" id="ver-list"></ul>
+          </div>
+        </section>
+
         <section class="rb-card">
           <h2 class="rb-card-title">1 · Contact &amp; Links</h2>
           <div class="rb-grid2">
@@ -70,6 +92,14 @@
 
         <section class="rb-card">
           <div class="rb-card-head">
+            <h2 class="rb-card-title">Summary <span class="rb-opt">optional</span></h2>
+            <button type="button" class="btn o rb-rm" id="btn-sum-draft" hidden>Write a draft</button>
+          </div>
+          <div class="rb-field"><label for="f-summary">2–3 lines about you (shown under your contact details)</label><textarea id="f-summary" rows="3" maxlength="600" placeholder="Leave empty to skip. Pick a position above to get a draft you can edit."></textarea></div>
+        </section>
+
+        <section class="rb-card">
+          <div class="rb-card-head">
             <h2 class="rb-card-title">2 · Education</h2>
             <label class="rb-toggle"><input type="checkbox" id="sec-edu" checked> Include</label>
           </div>
@@ -84,6 +114,7 @@
           </div>
           <div id="exp-list"></div>
           <button type="button" class="btn o rb-add" id="btn-add-exp">+ Add experience</button>
+          <div class="rb-starter" id="exp-starter" hidden><button type="button" class="btn o rb-add" id="btn-starter-exp">Add internship template</button><small class="rb-small">Fill in only what is true. Skip this if you have no internship yet.</small></div>
         </section>
 
         <section class="rb-card">
@@ -93,6 +124,7 @@
           </div>
           <div id="proj-list"></div>
           <button type="button" class="btn o rb-add" id="btn-add-proj">+ Add project</button>
+          <div class="rb-starter" id="proj-starter" hidden><button type="button" class="btn o rb-add" id="btn-starter-proj">Add project template</button><small class="rb-small">Fill in the ___ blanks with your own project.</small></div>
         </section>
 
         <section class="rb-card">
@@ -100,11 +132,12 @@
             <h2 class="rb-card-title">5 · Skills</h2>
             <label class="rb-toggle"><input type="checkbox" id="sec-skills" checked> Include</label>
           </div>
-          <div class="rb-field"><label for="f-skills-fs">Full-Stack / Web</label><input id="f-skills-fs" placeholder="HTML, CSS, JavaScript, React, Node…"></div>
-          <div class="rb-field"><label for="f-skills-lang">Programming languages</label><input id="f-skills-lang" placeholder="Java, Python, C…"></div>
-          <div class="rb-field"><label for="f-skills-core">Core CS</label><input id="f-skills-core" placeholder="DSA, SQL, Machine Learning…"></div>
-          <div class="rb-field"><label for="f-skills-tools">Tools</label><input id="f-skills-tools" placeholder="Git, VS Code, Docker…"></div>
-          <div class="rb-field"><label for="f-skills-soft">Soft skills</label><input id="f-skills-soft" placeholder="Problem solving, Time management…"></div>
+          <p class="rb-hint" id="skills-hint" hidden>Tap a suggestion to add it. Add only skills you actually have.</p>
+          <div class="rb-field"><label for="f-skills-fs">Full-Stack / Web</label><input id="f-skills-fs" placeholder="HTML, CSS, JavaScript, React, Node…"><div class="rb-chips" id="chips-fs" hidden></div></div>
+          <div class="rb-field"><label for="f-skills-lang">Programming languages</label><input id="f-skills-lang" placeholder="Java, Python, C…"><div class="rb-chips" id="chips-lang" hidden></div></div>
+          <div class="rb-field"><label for="f-skills-core">Core CS</label><input id="f-skills-core" placeholder="DSA, SQL, Machine Learning…"><div class="rb-chips" id="chips-core" hidden></div></div>
+          <div class="rb-field"><label for="f-skills-tools">Tools</label><input id="f-skills-tools" placeholder="Git, VS Code, Docker…"><div class="rb-chips" id="chips-tools" hidden></div></div>
+          <div class="rb-field"><label for="f-skills-soft">Soft skills</label><input id="f-skills-soft" placeholder="Problem solving, Time management…"><div class="rb-chips" id="chips-soft" hidden></div></div>
         </section>
 
         <section class="rb-card">
@@ -149,7 +182,8 @@
   </div>
 </footer>
 
-<script src="/resume-builder/app.js?v=5"></script>
+<script src="/resume-builder/roles.js?v=1"></script>
+<script src="/resume-builder/app.js?v=6"></script>
 <script src="/privacy-guard.js"></script>
 <script src="/click-sound.js"></script>
 </body>

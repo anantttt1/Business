@@ -49,3 +49,16 @@ but nothing new gets published either. These rules keep builds green.
     for a year in `vercel.json`, so rename a font file if you ever change it. The welcome splash shows once per browser tab
     session (`ap-splash-seen` in sessionStorage; see `public/ap-init.js` and `ap-app.js`) and closes by itself after 1.4 s
     (tap to skip); team photos are 520x520.
+12. **Resume Builder "Target job".** `/resume-builder/` asks for company, position and level (all optional) and then adjusts the
+    skill-box names and one-click skill suggestions, the section order, a starter project / internship template, tips and a
+    summary draft. A pasted job description gets a keyword match report, and versions can be saved per company. Everything
+    runs in the browser (nothing is sent anywhere). The data is in `public/resume-builder/roles.js` (`window.RB_DATA`: companies,
+    company types, 12 roles + "Other"); change a role or company there, no other code needs to change. Logic is in
+    `public/resume-builder/app.js`, styles in the last block of `resume.css`. With no company/role chosen the resume HTML must stay
+    exactly the same as before (the sample "Adam Deo" resume never gets role layout). Saved data: `ap-rb-v5` (the resume, plus new
+    keys `target` and `summary`; old saves still load) and `ap-rb-v5-versions` (max 20). Templates contain `___` blanks and PDF
+    download is blocked until they are replaced. Never claim company-specific hiring secrets in tips; they are generic by company
+    type. When you change a file, bump its `?v=` in `index.html`.
+    **Rollback:** the site before this feature is kept as the branch `backup-before-resume-tailoring-2026-12-25`. Undo with
+    `git revert <feature commit>` (then push), or `git push origin backup-before-resume-tailoring-2026-12-25:main --force-with-lease`
+    only if the owner agrees, or in the Vercel dashboard open the previous deployment and choose "Instant Rollback".
