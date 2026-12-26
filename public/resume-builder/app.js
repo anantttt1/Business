@@ -79,7 +79,7 @@
   }
 
   function emptyTarget() {
-    return { company: '', companyType: '', role: '', roleOther: '', level: 'intern', jd: '' };
+    return { company: '', companyType: '', role: '', roleOther: '', level: 'intern', jd: '', style: '' };
   }
 
   function emptyState() {
@@ -176,9 +176,41 @@
     return role.id === 'other' ? String(state.target.roleOther || '').trim() : role.title;
   }
 
+  /* ---------- resume look (font, colours, header, headings) ---------- */
+
+  // Picks the look from company type + position family. Nothing chosen -> '' (the original look).
+  function autoStyle() {
+    const role = currentRole();
+    const fam = role ? role.family : '';
+    const ct = state.target.companyType;
+    if (!role && !ct) return '';
+    if (ct === 'consulting' || ct === 'bank') return 'formal';
+    if (fam === 'design') return 'design';
+    if (ct === 'it') return 'standard';
+    const productish = ct === 'bigtech' || ct === 'newage' || ct === 'startup';
+    if (fam === 'tech') return productish ? 'modern' : 'standard';
+    if (fam === 'business') return 'business';
+    if (ct === 'bigtech' || ct === 'newage') return 'modern';
+    return 'standard';
+  }
+
+  function styleDef(id) {
+    if (!D || !id) return null;
+    for (let i = 0; i < D.styles.length; i++) if (D.styles[i].id === id) return D.styles[i];
+    return null;
+  }
+
+  function currentStyle() {
+    if (!D) return '';
+    const pick = state.target.style;
+    if (pick === 'original') return '';
+    if (pick && styleDef(pick)) return pick;
+    return autoStyle();
+  }
+
   /* ---------- resume HTML ---------- */
 
-  function buildParts(s, role) {
+  function buildParts(s, role, st) {
     const parts = { edu: '', exp: '', proj: '', skills: '', cert: '', ach: '' };
     let html = '';
 
@@ -189,7 +221,7 @@
         const leftParts = [];
         if (e.degree) leftParts.push(escapeHtml(e.degree));
         if (e.school) leftParts.push(escapeHtml(e.school));
-        if (e.score) leftParts.push('with ' + escapeHtml(e.score));
+        if (e.score) leftParts.push('with ' + (st ? '<span class="rb-score">' + escapeHtml(e.score) + '</span>' : escapeHtml(e.score)));
         html += '<div class="rb-row"><span>' + leftParts.join(', ') + '</span><span class="rb-date">' + escapeHtml(e.years || '') + '</span></div>';
       });
     }
@@ -274,22 +306,26 @@
     }
     // the sample resume always keeps the normal layout; role layout applies to your own resume
     const role = isDemo ? null : currentRole();
+    const st = isDemo ? '' : currentStyle();
     const contactParts = [s.email, s.phone, s.location].filter(Boolean).map(escapeHtml);
     const linkParts = [];
-    if (s.portfolio) linkParts.push(linkOrText(s.portfolio, 'Portfolio'));
+    if (s.portfolio) linkParts.push(st === 'design' ? '<span class="rb-port">' + linkOrText(s.portfolio, 'Portfolio') + '</span>' : linkOrText(s.portfolio, 'Portfolio'));
     if (s.linkedin) linkParts.push(linkOrText(s.linkedin, 'LinkedIn'));
     if (s.leetcode) linkParts.push(linkOrText(s.leetcode, 'LeetCode'));
     if (s.github) linkParts.push(linkOrText(s.github, 'GitHub'));
 
-    let html = '<div class="rb-a4">';
+    let html = '<div class="rb-a4' + (st ? ' rbs-' + st : '') + '">';
     html += '<h1 class="rb-name">' + escapeHtml(name || 'Your Name') + '</h1>';
     if (contactParts.length) html += '<p class="rb-contact">' + contactParts.join('  |  ') + '</p>';
     if (linkParts.length) html += '<p class="rb-links">' + linkParts.join('  |  ') + '</p>';
 
     const sum = isDemo ? '' : summaryText(s);
-    if (sum) html += '<div class="rb-sec-title">Summary</div><p class="rb-summary">' + escapeHtml(sum) + '</p>';
+    if (sum) {
+      const def = styleDef(st);
+      html += '<div class="rb-sec-title">' + escapeHtml(def ? def.summaryLabel : 'Summary') + '</div><p class="rb-summary">' + escapeHtml(sum) + '</p>';
+    }
 
-    const parts = buildParts(s, role);
+    const parts = buildParts(s, role, st);
     const order = role ? role.order : DEFAULT_ORDER;
     order.forEach(function (k) { html += parts[k] || ''; });
 
@@ -300,7 +336,7 @@
   // sections that still contain the "___" placeholders from the starter templates
   function sectionsWithBlanks() {
     const names = { edu: 'Education', exp: 'Experience', proj: 'Projects', skills: 'Skills', cert: 'Certifications', ach: 'Achievements' };
-    const parts = buildParts(state, currentRole());
+    const parts = buildParts(state, currentRole(), currentStyle());
     const out = [];
     if (summaryText(state).indexOf('___') >= 0) out.push('Summary');
     DEFAULT_ORDER.forEach(function (k) {
@@ -781,6 +817,16 @@
     box.appendChild(note);
   }
 
+  function renderStyleNote() {
+    const note = $('#t-style-note');
+    if (!note || !D) return;
+    const id = currentStyle();
+    const def = styleDef(id);
+    if (def) note.textContent = def.name.split(' (')[0] + ': ' + def.desc;
+    else if (state.target.style === 'original') note.textContent = 'Original look: Times-style font, navy headings.';
+    else note.textContent = 'Pick a company or a position and the look follows. Until then you get the original look.';
+  }
+
   function updateDemoNote() {
     const note = $('#t-demo-note');
     if (!note) return;
@@ -799,6 +845,7 @@
     });
     renderChips();
     renderTips();
+    renderStyleNote();
     updateDemoNote();
   }
 
@@ -810,6 +857,7 @@
     set('t-role', t.role);
     set('t-role-other', t.roleOther);
     set('t-level', t.level);
+    set('t-style', t.style);
     set('t-jd', t.jd);
     const m = matchCompany(t.company);
     const hint = $('#t-company-hint');
@@ -833,6 +881,7 @@
     fillSelect($('#t-ctype'), types, 'Choose type…');
     fillSelect($('#t-role'), D.roles.map(function (r) { return { v: r.id, t: r.name }; }), 'Select position…');
     fillSelect($('#t-level'), D.levels.map(function (l) { return { v: l.id, t: l.label }; }), null);
+    fillSelect($('#t-style'), D.styles.map(function (x) { return { v: x.id, t: x.name }; }).concat([{ v: 'original', t: 'Original look (as before)' }]), 'Auto: matches company and position');
     fillTarget();
 
     const t = state.target;
@@ -847,9 +896,10 @@
       } else if (hint) {
         hint.textContent = '';
       }
-      save(); renderTips();
+      save(); renderTips(); renderStyleNote(); updateLive();
     });
-    $('#t-ctype').addEventListener('change', function () { t.companyType = this.value; save(); renderTips(); });
+    $('#t-ctype').addEventListener('change', function () { t.companyType = this.value; save(); renderTips(); renderStyleNote(); updateLive(); });
+    $('#t-style').addEventListener('change', function () { t.style = this.value; save(); renderStyleNote(); updateLive(); });
     $('#t-role').addEventListener('change', function () {
       t.role = this.value; save(); applyRoleUi(); updateLive();
     });
@@ -1022,7 +1072,13 @@
       setTimeout(restoreTitle, 120000);
     }
     setStatus('Opening print dialog — choose “Save as PDF”.');
-    setTimeout(function () { window.print(); }, 150);
+    setTimeout(function () {
+      let done = false;
+      const go = function () { if (done) return; done = true; window.print(); };
+      try {
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go, go); setTimeout(go, 1500); } else go();
+      } catch (e) { go(); }
+    }, 150);
   }
 
   bind('f-name', 'fullName');

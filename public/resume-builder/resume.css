@@ -484,3 +484,74 @@ button.rb-kw.is-miss:hover { border-color: #fbbf24; }
   font-size: 9pt;
   line-height: 1.3;
 }
+
+/* ---- Resume looks (chosen in "Target job" > Resume look) ----
+   One column, plain text, standard headings: ATS can read all of them. No background colours (they do not print by default).
+   Fonts are self-hosted in /fonts (Resume Sans = Calibri-style, Resume Serif = Cambria-style) and only download when used.
+   With no look chosen the .rb-a4 has no .rbs-* class, so none of this applies and the original look is unchanged. */
+@font-face { font-family: 'Resume Sans'; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/resume-sans-regular.woff) format('woff'); }
+@font-face { font-family: 'Resume Sans'; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/resume-sans-bold.woff) format('woff'); }
+@font-face { font-family: 'Resume Serif'; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/resume-serif-regular.woff) format('woff'); }
+@font-face { font-family: 'Resume Serif'; font-weight: 700; font-style: normal; font-display: swap; src: url(/fonts/resume-serif-bold.woff) format('woff'); }
+
+.rb-a4 .rb-score { font-weight: 700; white-space: nowrap; }
+
+/* Standard: Calibri-style, navy, centred header (IT services, campus hiring) */
+.rb-a4.rbs-standard { font-family: 'Resume Sans', Calibri, Carlito, Arial, sans-serif; font-size: 10.5pt; line-height: 1.25; }
+.rbs-standard .rb-name { font-size: 18pt; letter-spacing: .03em; margin-bottom: 2px; }
+.rbs-standard .rb-contact, .rbs-standard .rb-links { font-size: 9.5pt; }
+.rbs-standard .rb-sec-title { font-size: 11pt; letter-spacing: .06em; margin: 10px 0 4px; }
+.rbs-standard .rb-row { font-size: 10.5pt; }
+.rbs-standard .rb-date { font-size: 10pt; }
+.rbs-standard .rb-sub, .rbs-standard .rb-skills-used, .rbs-standard .rb-meta { font-size: 10pt; font-style: normal; }
+.rbs-standard .rb-bullets, .rbs-standard .rb-skills-line, .rbs-standard .rb-summary { font-size: 10.5pt; }
+
+/* Modern: Inter, left-aligned header, blue headings (product companies, startups) */
+.rb-a4.rbs-modern { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 9.5pt; line-height: 1.35; color: #1b1f24; }
+.rbs-modern .rb-name { text-align: left; text-transform: none; font-size: 21pt; font-weight: 600; letter-spacing: -.015em; color: #111827; margin-bottom: 4px; }
+.rbs-modern .rb-contact, .rbs-modern .rb-links { text-align: left; font-size: 9pt; }
+.rbs-modern .rb-links, .rbs-modern .rb-links a { color: #1d4ed8; }
+.rbs-modern .rb-sec-title { font-size: 9pt; font-weight: 600; letter-spacing: .13em; color: #1d4ed8; border-bottom: 1px solid #d1d5db; margin: 13px 0 5px; }
+.rbs-modern .rb-row { font-size: 9.5pt; }
+.rbs-modern .rb-job-title { font-weight: 600; }
+.rbs-modern .rb-date { font-size: 8.5pt; color: #4b5563; }
+.rbs-modern .rb-sub, .rbs-modern .rb-skills-used, .rbs-modern .rb-meta { font-size: 9pt; font-style: normal; color: #4b5563; }
+.rbs-modern .rb-bullets, .rbs-modern .rb-skills-line, .rbs-modern .rb-summary { font-size: 9.5pt; }
+.rbs-modern .rb-meta a { color: #1d4ed8; }
+
+/* Formal: serif, black, centred (consulting, banks) */
+.rb-a4.rbs-formal { font-family: 'Resume Serif', Cambria, Georgia, 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.28; color: #111; }
+.rbs-formal .rb-name { font-size: 18pt; letter-spacing: .08em; color: #111; margin-bottom: 3px; }
+.rbs-formal .rb-contact, .rbs-formal .rb-links { font-size: 9.5pt; color: #111; }
+.rbs-formal .rb-links a, .rbs-formal .rb-meta a { color: #111; text-decoration: underline; }
+.rbs-formal .rb-sec-title { font-size: 10.5pt; letter-spacing: .1em; color: #111; border-bottom: 1px solid #111; margin: 11px 0 4px; }
+.rbs-formal .rb-row { font-size: 10.5pt; }
+.rbs-formal .rb-date { font-size: 10pt; }
+.rbs-formal .rb-sub, .rbs-formal .rb-skills-used, .rbs-formal .rb-meta { font-size: 10pt; font-style: normal; }
+.rbs-formal .rb-bullets, .rbs-formal .rb-skills-line, .rbs-formal .rb-summary { font-size: 10.5pt; }
+
+/* Design: Space Grotesk headings, indigo accent, portfolio link first (UI/UX, graphic) */
+.rb-a4.rbs-design { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 9.5pt; line-height: 1.4; color: #1b1f24; }
+.rbs-design .rb-name { font-family: 'Space Grotesk', Inter, Arial, sans-serif; text-align: left; text-transform: none; font-size: 24pt; font-weight: 700; letter-spacing: -.02em; color: #111827; margin-bottom: 4px; }
+.rbs-design .rb-contact, .rbs-design .rb-links { text-align: left; font-size: 9pt; }
+.rbs-design .rb-links, .rbs-design .rb-links a { color: #4f46e5; }
+.rbs-design .rb-port a { font-weight: 600; }
+.rbs-design .rb-sec-title { font-family: 'Space Grotesk', Inter, Arial, sans-serif; font-size: 10pt; font-weight: 700; letter-spacing: .1em; color: #4f46e5; border-bottom: 0; margin: 15px 0 5px; padding-bottom: 0; }
+.rbs-design .rb-sec-title::after { content: ""; display: block; width: 28px; border-top: 2px solid #4f46e5; margin-top: 3px; }
+.rbs-design .rb-row { font-size: 9.5pt; }
+.rbs-design .rb-job-title { font-family: 'Space Grotesk', Inter, Arial, sans-serif; font-weight: 700; }
+.rbs-design .rb-date { font-size: 8.5pt; color: #4b5563; }
+.rbs-design .rb-sub, .rbs-design .rb-skills-used, .rbs-design .rb-meta { font-size: 9pt; font-style: normal; color: #4b5563; }
+.rbs-design .rb-meta a { color: #4f46e5; }
+.rbs-design .rb-bullets, .rbs-design .rb-skills-line, .rbs-design .rb-summary { font-size: 9.5pt; }
+
+/* Business: serif headings + Calibri-style body, teal (marketing, HR, content, sales) */
+.rb-a4.rbs-business { font-family: 'Resume Sans', Calibri, Carlito, Arial, sans-serif; font-size: 10.5pt; line-height: 1.27; }
+.rbs-business .rb-name { font-family: 'Resume Serif', Cambria, Georgia, serif; font-size: 20pt; letter-spacing: .03em; color: #0f4c5c; margin-bottom: 2px; }
+.rbs-business .rb-contact, .rbs-business .rb-links { font-size: 9.5pt; }
+.rbs-business .rb-links, .rbs-business .rb-links a, .rbs-business .rb-meta a { color: #0f4c5c; }
+.rbs-business .rb-sec-title { font-family: 'Resume Serif', Cambria, Georgia, serif; font-size: 12pt; text-transform: none; letter-spacing: .01em; color: #0f4c5c; border-bottom: 1px solid #0f4c5c; margin: 11px 0 4px; }
+.rbs-business .rb-row { font-size: 10.5pt; }
+.rbs-business .rb-date { font-size: 10pt; }
+.rbs-business .rb-sub, .rbs-business .rb-skills-used, .rbs-business .rb-meta { font-size: 10pt; font-style: normal; }
+.rbs-business .rb-bullets, .rbs-business .rb-skills-line, .rbs-business .rb-summary { font-size: 10.5pt; }

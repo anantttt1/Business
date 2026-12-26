@@ -14,7 +14,7 @@
 <link rel="preload" href="/fonts/inter-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/fonts/space-grotesk-var.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/ap-styles.css">
-<link rel="stylesheet" href="/resume-builder/resume.css?v=7">
+<link rel="stylesheet" href="/resume-builder/resume.css?v=8">
 <link rel="stylesheet" href="/click-sound.css">
 </head>
 <body class="rb-body">
@@ -61,6 +61,8 @@
             <div class="rb-field"><label for="t-role">Position</label><select id="t-role"></select></div>
             <div class="rb-field"><label for="t-level">Applying for</label><select id="t-level"></select></div>
           </div>
+          <div class="rb-field"><label for="t-style">Resume look</label><select id="t-style"></select><small class="rb-small" id="t-style-note"></small></div>
+          <p class="rb-hint">TCS, Wipro, Infosys and most other companies do not publish their own resume template. The looks here follow common guidelines for each type of company and position, and all of them are one column of plain text so recruiting software can read them.</p>
           <div class="rb-field" id="t-role-other-wrap" hidden><label for="t-role-other">Your position name</label><input id="t-role-other" maxlength="60" placeholder="e.g. Operations Intern"></div>
           <p class="rb-hint" id="t-demo-note" hidden>The preview shows a sample resume until you add your name or email. The role layout then applies to your own resume.</p>
           <div class="rb-field"><label for="t-jd">Job description <span class="rb-opt">optional</span></label><textarea id="t-jd" rows="4" maxlength="6000" placeholder="Paste the job description here to see which of its keywords your resume already has."></textarea><small class="rb-small">Stays in your browser. It is only compared with your resume here.</small></div>
@@ -182,8 +184,8 @@
   </div>
 </footer>
 
-<script src="/resume-builder/roles.js?v=1"></script>
-<script src="/resume-builder/app.js?v=6"></script>
+<script src="/resume-builder/roles.js?v=2"></script>
+<script src="/resume-builder/app.js?v=7"></script>
 <script src="/privacy-guard.js"></script>
 <script src="/click-sound.js"></script>
 </body>

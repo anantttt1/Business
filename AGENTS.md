@@ -59,6 +59,13 @@ but nothing new gets published either. These rules keep builds green.
     keys `target` and `summary`; old saves still load) and `ap-rb-v5-versions` (max 20). Templates contain `___` blanks and PDF
     download is blocked until they are replaced. Never claim company-specific hiring secrets in tips; they are generic by company
     type. When you change a file, bump its `?v=` in `index.html`.
+    **Resume looks:** five looks (standard, modern, formal, design, business) change font, header and heading style. They are
+    picked from company type + position family (`autoStyle` in `app.js`) and the user can override them ("Resume look").
+    CSS is the last block of `resume.css` (`.rbs-*`), the list is `styles` in `roles.js`. Keep every look one column, plain text,
+    no background colours (they do not print) and standard headings, so ATS software can read it. No look is applied when no
+    company type / position is chosen, and the sample resume never gets one. Fonts `public/fonts/resume-sans-*.woff` (Carlito,
+    renamed "Resume Sans", OFL) and `resume-serif-*.woff` (Caladea, renamed "Resume Serif", Apache-2.0) are subsets; keep their
+    licence files. TCS, Wipro etc. do not publish a resume template, so never label a look as a company's official format.
     **Rollback:** the site before this feature is kept as the branch `backup-before-resume-tailoring-2026-12-25`. Undo with
     `git revert <feature commit>` (then push), or `git push origin backup-before-resume-tailoring-2026-12-25:main --force-with-lease`
     only if the owner agrees, or in the Vercel dashboard open the previous deployment and choose "Instant Rollback".

@@ -13,10 +13,11 @@ window.RB_DATA = (function () {
   var DEV_ORDER = ['edu', 'skills', 'proj', 'exp', 'cert', 'ach'];
   var DESIGN_ORDER = ['edu', 'proj', 'skills', 'exp', 'cert', 'ach'];
   var BIZ_ORDER = ['edu', 'exp', 'proj', 'skills', 'cert', 'ach'];
+  var HR_ORDER = ['edu', 'skills', 'exp', 'cert', 'proj', 'ach'];
 
   var roles = [
     {
-      id: 'sde', name: 'Software Developer / SDE Intern', title: 'Software Developer', order: DEV_ORDER,
+      id: 'sde', family: 'tech', name: 'Software Developer / SDE Intern', title: 'Software Developer', order: DEV_ORDER,
       labels: ['Web / Frameworks', 'Programming languages', 'Core CS', 'Tools', 'Soft skills'],
       chips: [
         ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js', 'Express', 'REST APIs', 'MongoDB'],
@@ -34,7 +35,7 @@ window.RB_DATA = (function () {
       tips: ['Two or three solid projects with a GitHub link beat a long list of skills.', 'Add a coding profile (LeetCode, Codeforces, CodeChef) only if you actively use it.']
     },
     {
-      id: 'web', name: 'Web Developer (Frontend / Full-stack) Intern', title: 'Web Developer', order: DEV_ORDER,
+      id: 'web', family: 'tech', name: 'Web Developer (Frontend / Full-stack) Intern', title: 'Web Developer', order: DEV_ORDER,
       labels: ['Frontend', 'Languages & backend', 'Core concepts', 'Tools & deployment', 'Soft skills'],
       chips: [
         ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS', 'Bootstrap', 'Next.js', 'Responsive design'],
@@ -52,7 +53,7 @@ window.RB_DATA = (function () {
       tips: ['A live link to a deployed project is the strongest proof. Put it in the project link box.', 'Show that your pages work on a phone: mention "responsive".']
     },
     {
-      id: 'data', name: 'Data Analyst Intern', title: 'Data Analyst', order: DEV_ORDER,
+      id: 'data', family: 'tech', name: 'Data Analyst Intern', title: 'Data Analyst', order: DEV_ORDER,
       labels: ['Analysis & BI tools', 'Programming & query languages', 'Core concepts', 'Tools', 'Soft skills'],
       chips: [
         ['MS Excel', 'Power BI', 'Tableau', 'Google Sheets', 'Pivot tables', 'Dashboards'],
@@ -70,7 +71,7 @@ window.RB_DATA = (function () {
       tips: ['Show one project where you went from messy data to a clear finding.', 'Name the tools exactly (Excel, SQL, Power BI): recruiters search for them.']
     },
     {
-      id: 'ml', name: 'Data Science / ML Intern', title: 'Data Scientist', order: DEV_ORDER,
+      id: 'ml', family: 'tech', name: 'Data Science / ML Intern', title: 'Data Scientist', order: DEV_ORDER,
       labels: ['Libraries & frameworks', 'Programming languages', 'Core concepts', 'Tools', 'Soft skills'],
       chips: [
         ['scikit-learn', 'TensorFlow', 'PyTorch', 'pandas', 'NumPy', 'Matplotlib', 'OpenCV', 'NLP'],
@@ -88,7 +89,7 @@ window.RB_DATA = (function () {
       tips: ['Name the dataset, the model and the metric you used in each project.', 'A Kaggle or GitHub notebook link helps a lot. Add it only if it is yours.']
     },
     {
-      id: 'qa', name: 'Software Testing / QA Intern', title: 'Software Tester', order: DEV_ORDER,
+      id: 'qa', family: 'tech', name: 'Software Testing / QA Intern', title: 'Software Tester', order: DEV_ORDER,
       labels: ['Testing types', 'Languages', 'Core concepts', 'Tools', 'Soft skills'],
       chips: [
         ['Manual testing', 'Automation testing', 'Regression testing', 'API testing', 'Test case design', 'Bug reporting'],
@@ -106,7 +107,7 @@ window.RB_DATA = (function () {
       tips: ['Show that you can write a clear bug report: steps, expected result, actual result.', 'Mention one real app or website you tested, even if it was a college project.']
     },
     {
-      id: 'uiux', name: 'UI/UX Designer Intern', title: 'UI/UX Designer', order: DESIGN_ORDER,
+      id: 'uiux', family: 'design', name: 'UI/UX Designer Intern', title: 'UI/UX Designer', order: DESIGN_ORDER,
       labels: ['Design skills', 'Design tools', 'Core concepts', 'Handoff & collaboration', 'Soft skills'],
       chips: [
         ['Wireframing', 'Prototyping', 'User research', 'Visual design', 'Design systems', 'Mobile app design'],
@@ -124,7 +125,7 @@ window.RB_DATA = (function () {
       tips: ['Put a link to your portfolio or case study in the Portfolio URL box. It matters more than anything else.', 'Describe the problem, your process and the result for each project.']
     },
     {
-      id: 'graphic', name: 'Graphic Designer Intern', title: 'Graphic Designer', order: DESIGN_ORDER,
+      id: 'graphic', family: 'design', name: 'Graphic Designer Intern', title: 'Graphic Designer', order: DESIGN_ORDER,
       labels: ['Design skills', 'Design software', 'Core concepts', 'Other tools', 'Soft skills'],
       chips: [
         ['Poster design', 'Logo design', 'Social media creatives', 'Branding', 'Photo editing', 'Layout design'],
@@ -142,7 +143,7 @@ window.RB_DATA = (function () {
       tips: ['Link a portfolio (Behance, Drive or your own site) in the Portfolio URL box.', 'Name the software you actually used: recruiters search for it.']
     },
     {
-      id: 'marketing', name: 'Digital Marketing / Social Media Intern', title: 'Digital Marketer', order: BIZ_ORDER,
+      id: 'marketing', family: 'business', name: 'Digital Marketing / Social Media Intern', title: 'Digital Marketer', order: BIZ_ORDER,
       labels: ['Marketing skills', 'Content & design tools', 'Core concepts', 'Analytics & platforms', 'Soft skills'],
       chips: [
         ['SEO', 'Social media marketing', 'Content marketing', 'Email marketing', 'Paid ads basics', 'Influencer outreach'],
@@ -160,7 +161,7 @@ window.RB_DATA = (function () {
       tips: ['Real numbers help (followers, reach, clicks), but only add numbers you can show.', 'Link the page or campaign you ran, even if it was for a college club.']
     },
     {
-      id: 'content', name: 'Content Writer Intern', title: 'Content Writer', order: BIZ_ORDER,
+      id: 'content', family: 'business', name: 'Content Writer Intern', title: 'Content Writer', order: BIZ_ORDER,
       labels: ['Writing skills', 'Writing & editing tools', 'Core concepts', 'Platforms & tools', 'Soft skills'],
       chips: [
         ['Blog writing', 'Copywriting', 'Social media captions', 'Proofreading', 'Editing', 'Research'],
@@ -178,7 +179,7 @@ window.RB_DATA = (function () {
       tips: ['Add links to 2-3 samples (blog, Medium, Google Docs). Samples matter more than a long skills list.', 'Mention the topics you write best on.']
     },
     {
-      id: 'hr', name: 'HR / Recruiter Intern', title: 'HR Recruiter', order: BIZ_ORDER,
+      id: 'hr', family: 'business', name: 'HR / Recruiter Intern', title: 'HR Recruiter', order: HR_ORDER,
       labels: ['HR skills', 'Software & tools', 'Core concepts', 'Platforms', 'Soft skills'],
       chips: [
         ['Sourcing', 'Resume screening', 'Interview scheduling', 'Onboarding', 'Employee engagement', 'Records management'],
@@ -196,7 +197,7 @@ window.RB_DATA = (function () {
       tips: ['Show people skills with real examples: leading a club, organising an event, handling a team.', 'Mention confidentiality and being organised, both matter in HR.']
     },
     {
-      id: 'bd', name: 'Business Development / Sales Intern', title: 'Business Development Associate', order: BIZ_ORDER,
+      id: 'bd', family: 'business', name: 'Business Development / Sales Intern', title: 'Business Development Associate', order: BIZ_ORDER,
       labels: ['Sales skills', 'Software & tools', 'Core concepts', 'Platforms', 'Soft skills'],
       chips: [
         ['Lead generation', 'Cold calling', 'Email outreach', 'Client communication', 'Negotiation basics', 'Follow-ups'],
@@ -214,7 +215,7 @@ window.RB_DATA = (function () {
       tips: ['Show outreach or selling of any kind: a fest sponsorship, a college event, a small business.', 'Numbers help (leads, sign-ups, sponsors) only when they are real.']
     },
     {
-      id: 'finance', name: 'Finance / Accounts / Business Analyst Intern', title: 'Finance Analyst', order: BIZ_ORDER,
+      id: 'finance', family: 'business', name: 'Finance / Accounts / Business Analyst Intern', title: 'Finance Analyst', order: BIZ_ORDER,
       labels: ['Finance skills', 'Software & tools', 'Core concepts', 'Platforms', 'Soft skills'],
       chips: [
         ['Financial statements', 'Bookkeeping', 'Budgeting', 'Reconciliation', 'Financial modelling basics', 'Ratio analysis'],
@@ -232,7 +233,7 @@ window.RB_DATA = (function () {
       tips: ['Name the tools you really used (Excel functions, Tally). Recruiters search for them.', 'Add any relevant course or certificate you have actually completed.']
     },
     {
-      id: 'other', name: 'Other role (type it below)', title: '', order: BIZ_ORDER,
+      id: 'other', family: 'other', name: 'Other role (type it below)', title: '', order: BIZ_ORDER,
       labels: ['Key skills', 'Tools & software', 'Core concepts', 'Platforms', 'Soft skills'],
       chips: [[], [], [], [], SOFT],
       extra: [],
@@ -306,6 +307,21 @@ window.RB_DATA = (function () {
     }
   };
 
+  // Resume looks. All are one column, plain text and standard headings so ATS software can read them.
+  // The look is chosen from company type + position family (see styleFor in app.js); the user can override it.
+  var styles = [
+    { id: 'standard', name: 'Standard (IT services & campus hiring)', summaryLabel: 'Summary',
+      desc: 'Calibri-style font, navy headings, marks in bold. The plain, safe look usually advised for IT services and campus drives.' },
+    { id: 'modern', name: 'Modern (product companies & startups)', summaryLabel: 'Summary',
+      desc: 'Clean Inter font, name on the left, blue headings. Plain one-column text.' },
+    { id: 'formal', name: 'Formal (consulting & banks)', summaryLabel: 'Objective',
+      desc: 'Serif font, black headings, marks in bold, "Objective" heading. A conservative look.' },
+    { id: 'design', name: 'Design (UI/UX & graphic)', summaryLabel: 'Summary',
+      desc: 'Space Grotesk headings, accent colour, portfolio link stands out. Still one column and plain text.' },
+    { id: 'business', name: 'Business (marketing, HR, content, sales)', summaryLabel: 'Summary',
+      desc: 'Serif headings with a Calibri-style body and a teal accent. Friendly but professional.' }
+  ];
+
   var levels = [
     { id: 'intern', label: 'Internship' },
     { id: 'fresher', label: 'Full-time job (fresher)' }
@@ -339,5 +355,5 @@ window.RB_DATA = (function () {
     'Attention to detail', 'Presentation', 'Research', 'Adaptability', 'Quick learner', 'Creativity', 'Critical thinking'];
 
   return { roles: roles, companies: companies, companyAliases: companyAliases, companyTypes: companyTypes,
-    levels: levels, aliases: aliases, general: general };
+    levels: levels, styles: styles, aliases: aliases, general: general };
 })();
