@@ -55,7 +55,9 @@ but nothing new gets published either. These rules keep builds green.
     runs in the browser (nothing is sent anywhere). The data is in `public/resume-builder/roles.js` (`window.RB_DATA`: companies,
     company types, 12 roles + "Other"); change a role or company there, no other code needs to change. Logic is in
     `public/resume-builder/app.js`, styles in the last block of `resume.css`. With no company/role chosen the resume HTML must stay
-    exactly the same as before (the sample "Adam Deo" resume never gets role layout). Saved data: `ap-rb-v5` (the resume, plus new
+    exactly the same as before (the plain "Adam Deo" sample). While the form is empty the preview shows a made-up sample for the
+    chosen position (`sample` per role in `roles.js`, built by `demoForRole` in `app.js`) with that position's layout, labels
+    and look; a position without a `sample` (Other) keeps the plain sample. A new position needs a `sample` that fits one page. Saved data: `ap-rb-v5` (the resume, plus new
     keys `target` and `summary`; old saves still load) and `ap-rb-v5-versions` (max 20). Templates contain `___` blanks and PDF
     download is blocked until they are replaced. Never claim company-specific hiring secrets in tips; they are generic by company
     type. When you change a file, bump its `?v=` in `index.html`.
@@ -63,7 +65,7 @@ but nothing new gets published either. These rules keep builds green.
     picked from company type + position family (`autoStyle` in `app.js`) and the user can override them ("Resume look").
     CSS is the last block of `resume.css` (`.rbs-*`), the list is `styles` in `roles.js`. Keep every look one column, plain text,
     no background colours (they do not print) and standard headings, so ATS software can read it. No look is applied when no
-    company type / position is chosen, and the sample resume never gets one. Fonts `public/fonts/resume-sans-*.woff` (Carlito,
+    company type / position is chosen. Fonts `public/fonts/resume-sans-*.woff` (Carlito,
     renamed "Resume Sans", OFL) and `resume-serif-*.woff` (Caladea, renamed "Resume Serif", Apache-2.0) are subsets; keep their
     licence files. TCS, Wipro etc. do not publish a resume template, so never label a look as a company's official format.
     **Rollback:** the site before this feature is kept as the branch `backup-before-resume-tailoring-2026-12-25`. Undo with

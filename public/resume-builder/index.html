@@ -64,7 +64,7 @@
           <div class="rb-field"><label for="t-style">Resume look</label><select id="t-style"></select><small class="rb-small" id="t-style-note"></small></div>
           <p class="rb-hint">TCS, Wipro, Infosys and most other companies do not publish their own resume template. The looks here follow common guidelines for each type of company and position, and all of them are one column of plain text so recruiting software can read them.</p>
           <div class="rb-field" id="t-role-other-wrap" hidden><label for="t-role-other">Your position name</label><input id="t-role-other" maxlength="60" placeholder="e.g. Operations Intern"></div>
-          <p class="rb-hint" id="t-demo-note" hidden>The preview shows a sample resume until you add your name or email. The role layout then applies to your own resume.</p>
+          <p class="rb-hint" id="t-demo-note" hidden>The preview shows a sample resume until you add your name or email.</p>
           <div class="rb-field"><label for="t-jd">Job description <span class="rb-opt">optional</span></label><textarea id="t-jd" rows="4" maxlength="6000" placeholder="Paste the job description here to see which of its keywords your resume already has."></textarea><small class="rb-small">Stays in your browser. It is only compared with your resume here.</small></div>
           <div id="jd-report" class="rb-report" aria-live="polite" hidden></div>
           <div id="rb-tips" class="rb-tips" hidden></div>
@@ -167,7 +167,7 @@
         <div class="rb-preview-sticky">
           <div class="rb-preview-label">
             <span>Live A4 Preview</span>
-            <span class="rb-preview-hint">Demo until you type</span>
+            <span class="rb-preview-hint" id="rb-preview-hint">Demo until you type</span>
           </div>
           <div id="rb-live-preview" class="rb-live-preview" aria-label="Live resume preview"></div>
         </div>
@@ -184,8 +184,8 @@
   </div>
 </footer>
 
-<script src="/resume-builder/roles.js?v=2"></script>
-<script src="/resume-builder/app.js?v=7"></script>
+<script src="/resume-builder/roles.js?v=4"></script>
+<script src="/resume-builder/app.js?v=9"></script>
 <script src="/privacy-guard.js"></script>
 <script src="/click-sound.js"></script>
 </body>

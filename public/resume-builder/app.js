@@ -293,20 +293,47 @@
     return parts;
   }
 
+  // sample resume for the chosen position (shown only while the form is empty; the download needs a real name)
+  function demoForRole(role) {
+    const d = demoState();
+    const sm = role.sample;
+    const fresher = state.target.level === 'fresher';
+    const yrs = fresher ? ['2021-2025', '2020-2021', '2018-2019'] : ['2023-2027', '2022-2023', '2020-2021'];
+    d.education = [
+      { degree: sm.degree, school: 'XYZ University', score: sm.score, years: yrs[0] },
+      { degree: 'Intermediate, CBSE Board', school: 'ABC School, Mathura', score: '94%', years: yrs[1] },
+      { degree: 'High School, CBSE Board', school: 'ABC School, Mathura', score: '96%', years: yrs[2] }
+    ];
+    d.experience = sm.exp.map(function (x) {
+      return { role: x.role, org: x.org, period: x.period, skillsUsed: x.skills, bullets: x.bullets.join('\n') };
+    });
+    d.projects = sm.proj.map(function (x) {
+      return { name: x.name, role: x.role, period: x.period, link: x.link, team: x.team, tech: x.tech, bullets: x.bullets.join('\n') };
+    });
+    d.skillsFs = sm.skills[0]; d.skillsLang = sm.skills[1]; d.skillsCore = sm.skills[2]; d.skillsTools = sm.skills[3]; d.skillsSoft = sm.skills[4];
+    d.certifications = sm.certs.map(function (x) { return { text: x, link: '' }; });
+    d.achievements = sm.ach.map(function (x) { return { text: x, link: '' }; });
+    if (role.family !== 'tech') { d.leetcode = ''; d.github = ''; } else if (role.id === 'qa') { d.leetcode = ''; }
+    d.summary = summaryFor(role, d.education[0], [d.skillsFs, d.skillsLang]);
+    return d;
+  }
+
   function summaryText(s) {
     return String(s.summary || '').replace(/\s+/g, ' ').trim();
   }
 
   function buildResumeHtml() {
     const isDemo = !(state.fullName || state.email);
-    const s = isDemo ? demoState() : state;
+    const picked = currentRole();
+    const sampleRole = isDemo && picked && picked.sample ? picked : null;
+    const s = isDemo ? (sampleRole ? demoForRole(sampleRole) : demoState()) : state;
     const name = (s.fullName || '').trim();
     if (!name && !s.email) {
       return '<div class="rb-a4"><div class="rb-empty">Start typing on the left — your resume appears here live.</div></div>';
     }
-    // the sample resume always keeps the normal layout; role layout applies to your own resume
-    const role = isDemo ? null : currentRole();
-    const st = isDemo ? '' : currentStyle();
+    // the sample follows the chosen position too (layout, labels, look); with no position it is the plain Adam Deo sample
+    const role = isDemo ? sampleRole : picked;
+    const st = currentStyle();
     const contactParts = [s.email, s.phone, s.location].filter(Boolean).map(escapeHtml);
     const linkParts = [];
     if (s.portfolio) linkParts.push(st === 'design' ? '<span class="rb-port">' + linkOrText(s.portfolio, 'Portfolio') + '</span>' : linkOrText(s.portfolio, 'Portfolio'));
@@ -319,7 +346,7 @@
     if (contactParts.length) html += '<p class="rb-contact">' + contactParts.join('  |  ') + '</p>';
     if (linkParts.length) html += '<p class="rb-links">' + linkParts.join('  |  ') + '</p>';
 
-    const sum = isDemo ? '' : summaryText(s);
+    const sum = summaryText(s);
     if (sum) {
       const def = styleDef(st);
       html += '<div class="rb-sec-title">' + escapeHtml(def ? def.summaryLabel : 'Summary') + '</div><p class="rb-summary">' + escapeHtml(sum) + '</p>';
@@ -571,14 +598,12 @@
     return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
   }
 
-  function draftSummary() {
-    const role = currentRole();
-    if (!role) return '';
+  // opening sentence (who, what for, which company) + the position's body text with the person's own skills
+  function summaryFor(role, ed, skillLists) {
     const t = state.target;
     const intern = t.level !== 'fresher';
-    const ed = (state.education || [])[0] || {};
-    const degree = String(ed.degree || '').trim();
-    const school = String(ed.school || '').trim();
+    const degree = String((ed && ed.degree) || '').trim();
+    const school = String((ed && ed.school) || '').trim();
     let who = degree ? degree + (intern ? ' student' : ' graduate') : (intern ? 'Motivated student' : 'Motivated fresher');
     if (school) who += ' at ' + school;
     const title = roleTitle(role);
@@ -586,15 +611,21 @@
     const art = /^(hr\b|[aeio])/i.test(thing) ? 'an' : 'a';
     const company = String(t.company || '').trim();
     const opening = who + ', looking for ' + art + ' ' + thing + (company ? ' at ' + company : '') + '.';
-    // skills the user already wrote: tools / languages first, then the first box
+    // skills already written: tools / languages first, then the first box
     const used = [];
     [1, 0].forEach(function (idx) {
-      splitList(state[SKILL_SLOTS[idx].key]).forEach(function (x) {
+      splitList(skillLists[idx]).forEach(function (x) {
         if (used.length < 4 && !hasItem(used, x)) used.push(x);
       });
     });
     const using = used.length ? ' using ' + joinList(used) : '';
     return opening + ' ' + role.summary.replace('{using}', using);
+  }
+
+  function draftSummary() {
+    const role = currentRole();
+    if (!role) return '';
+    return summaryFor(role, (state.education || [])[0] || {}, [state[SKILL_SLOTS[0].key], state[SKILL_SLOTS[1].key]]);
   }
 
   /* ---------- JD keyword match (runs only in this browser) ---------- */
@@ -830,7 +861,12 @@
   function updateDemoNote() {
     const note = $('#t-demo-note');
     if (!note) return;
-    note.hidden = !(currentRole() && !(state.fullName || state.email));
+    const role = currentRole();
+    const sample = !!(role && role.sample && !(state.fullName || state.email));
+    note.hidden = !sample;
+    if (sample) note.textContent = 'This is a sample resume for ' + role.name + '. It turns into your own resume as soon as you type your name or email.';
+    const hint = $('#rb-preview-hint');
+    if (hint) hint.textContent = sample ? 'Sample for ' + (role.title || 'this position') : 'Demo until you type';
   }
 
   function applyRoleUi() {
@@ -904,7 +940,7 @@
       t.role = this.value; save(); applyRoleUi(); updateLive();
     });
     $('#t-role-other').addEventListener('input', function () { t.roleOther = this.value; save(); });
-    $('#t-level').addEventListener('change', function () { t.level = this.value; save(); });
+    $('#t-level').addEventListener('change', function () { t.level = this.value; save(); updateLive(); });
     $('#t-jd').addEventListener('input', function () { t.jd = this.value; save(); renderReport(); });
   }
 
